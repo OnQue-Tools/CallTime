@@ -6,9 +6,9 @@ Free forever, no account required. Part of the [OnQue](https://onque.io) free to
 
 ## Download
 
-Current version: **1.2.0**
+Current version: **1.3.0** (Windows), **1.2.0** (macOS)
 
-- **Windows:** [calltime-setup-win-1.2.0.exe](https://github.com/OnQue-Tools/CallTime/releases/download/v1.2.0/calltime-setup-win-1.2.0.exe)
+- **Windows:** [calltime-setup-win-1.3.0.exe](https://github.com/OnQue-Tools/CallTime/releases/download/v1.3.0/calltime-setup-win-1.3.0.exe)
 - **macOS (Apple Silicon):** [calltime-mac-arm64-1.2.0.dmg](https://github.com/OnQue-Tools/CallTime/releases/download/v1.2.0/calltime-mac-arm64-1.2.0.dmg)
 
 All versions are on the [Releases page](https://github.com/OnQue-Tools/CallTime/releases).
