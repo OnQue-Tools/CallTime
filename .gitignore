@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+companion-module/node_modules/
+companion-module/pkg/
+*.tgz
+.superpowers/
+# NDI's own runtime: copy it in locally, never commit it (see the README)
+vendor/ndi/*.dll

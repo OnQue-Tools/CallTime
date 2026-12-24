@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 44">
+  <!-- Icon small -->
+  <!-- White half -->
+  <path d="M22 2 A20 20 0 0 1 22 42" fill="none" stroke="white" stroke-width="4" stroke-linecap="butt"/>
+  <!-- Red half -->
+  <path d="M22 42 A20 20 0 0 1 22 2" fill="none" stroke="#E24B4A" stroke-width="4" stroke-linecap="butt"/>
+  <!-- Hand -->
+  <line x1="22" y1="22" x2="22" y2="8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="22" cy="22" r="3" fill="white"/>
+  <!-- Wordmark inline -->
+  <text x="52" y="17" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="-0.3" fill="white">CALL</text>
+  <text x="52" y="38" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="18" font-weight="300" letter-spacing="0.5" fill="white">TIME</text>
+</svg>

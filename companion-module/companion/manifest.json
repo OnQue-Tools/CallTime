@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+  "type": "connection",
+  "id": "onque-calltime",
+  "name": "onque-calltime",
+  "shortname": "calltime",
+  "description": "Control the OnQue CallTime stage timer: start, pause, reset, set and adjust time, flash messages and blackout.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": "https://onque.io",
+  "bugs": "https://onque.io",
+  "maintainers": [
+    {
+      "name": "OnQue"
+    }
+  ],
+  "legacyIds": [],
+  "runtime": {
+    "type": "node22",
+    "api": "nodejs-ipc",
+    "apiVersion": "0.0.0",
+    "entrypoint": "../src/main.js"
+  },
+  "manufacturer": "OnQue",
+  "products": ["CallTime"],
+  "keywords": ["timer", "countdown", "stage timer", "speaker timer", "calltime", "onque"]
+}
