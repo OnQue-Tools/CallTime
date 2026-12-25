@@ -2,7 +2,7 @@
 
 Stage countdown timer for live events. A clean operator panel plus a full-screen output for the stage or green room.
 
-Free forever, no account required. Part of the [OnQue](https://onque.io) free tools.
+Free and open source, no account required. Part of the [OnQue](https://onque.io) free tools.
 
 ## Download
 
@@ -21,6 +21,7 @@ The macOS build is for Apple Silicon (M1 and later). On first open, allow it und
 - Countdowns by typing MM:SS, 5m30s or quick presets, with flash messages and red overtime
 - Control other CallTimes on your network from one touch screen, with show presets that cue every machine at once
 - Stream Deck control through Bitfocus Companion
+- NDI® output: the stage picture on your network with no stage screen needed (Windows)
 
 ## Help and contact
 
