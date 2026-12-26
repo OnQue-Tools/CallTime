@@ -1,5 +1,9 @@
 # companion-module-onque-calltime
 
+> **Looking for the module to install?** It is in [`../companion`](../companion). This folder is the copy
+> kept next to CallTime's source. The packaged module, 1.0.0, is built from
+> [OnQue-Tools/companion-module-onque-calltime](https://github.com/OnQue-Tools/companion-module-onque-calltime).
+
 [Bitfocus Companion](https://bitfocus.io/companion) module for the **OnQue CallTime** stage timer in this repository.
 
 CallTime exposes a small TCP API (newline-delimited JSON, default port 7788, see `electron/main.js`). This module

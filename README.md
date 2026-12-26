@@ -23,6 +23,15 @@ The macOS build is for Apple Silicon (M1 and later). On first open, allow it und
 - Stream Deck control through Bitfocus Companion
 - NDI® output: the stage picture on your network with no stage screen needed (Windows)
 
+## Stream Deck control (Bitfocus Companion)
+
+CallTime has a module for [Bitfocus Companion](https://bitfocus.io/companion): start, pause and reset the
+timer, set and adjust the time, flash messages, blackout, and the time on a button.
+
+Download [`onque-calltime-1.0.0.tgz`](https://github.com/OnQue-Tools/CallTime/raw/main/companion/onque-calltime-1.0.0.tgz),
+then in Companion open **Modules**, click **Import module package** and pick the file. The full steps are
+in [companion/README.md](companion/README.md). It needs Companion 4.3 or newer.
+
 ## Help and contact
 
 More about the tools: <https://onque.io/#free-tools>

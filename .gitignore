@@ -4,6 +4,8 @@ release/
 companion-module/node_modules/
 companion-module/pkg/
 *.tgz
+# the packaged Companion module is meant to be downloaded from here
+!/companion/*.tgz
 .superpowers/
 # NDI's own runtime: copy it in locally, never commit it (see the README)
 vendor/ndi/*.dll
