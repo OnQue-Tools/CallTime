@@ -6,7 +6,12 @@
 
 const net = require("node:net");
 const { EventEmitter } = require("node:events");
+const os = require("node:os");
 const { createLineReader } = require("./remote-protocol");
+const { gatesLocalNetwork, withBlockedHint } = require("./mac-network");
+
+// A Mac that asks about the local network: an unreachable host may be macOS saying no (mac-network.js).
+const GATED = gatesLocalNetwork(process.platform, os.release());
 
 const PING_LINE = JSON.stringify({ cmd: "status" }) + "\n";
 
@@ -20,8 +25,9 @@ const ERROR_TEXT = {
   EAI_AGAIN: "Host not found",
 };
 
-function describeError(err) {
-  return (err && ERROR_TEXT[err.code]) || (err && err.message) || "Connection error";
+function describeError(err, gated = GATED) {
+  const text = (err && ERROR_TEXT[err.code]) || (err && err.message) || "Connection error";
+  return withBlockedHint(text, err && err.code, gated);
 }
 
 function isObject(msg) {
@@ -256,4 +262,4 @@ function probeCallTime(host, port, timeoutMs = 2000) {
   });
 }
 
-module.exports = { RemoteClient, probeCallTime };
+module.exports = { RemoteClient, probeCallTime, describeError };

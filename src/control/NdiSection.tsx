@@ -37,6 +37,16 @@ export function NdiSection({ settings, status, onSave }: {
   const sending = !!status?.sending;
   const failed = !!status?.error;
 
+  // Not built for this system (Linux): say where it is, and offer no switch to a thing that cannot start.
+  if (status?.unsupported) {
+    return (
+      <div style={SECTION}>
+        <div style={LABEL}>{t("section.ndi")}</div>
+        <div style={{ fontSize: 12, opacity: 0.6 }}>{t("ndi.unsupported")}</div>
+      </div>
+    );
+  }
+
   return (
     <div style={SECTION}>
       <div style={LABEL}>{t("section.ndi")}</div>
@@ -86,7 +96,7 @@ export function NdiSection({ settings, status, onSave }: {
           <span style={{ opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis" }}>{line}</span>
         </div>
       </div>
-      <div style={{ fontSize: 11, opacity: 0.45, marginTop: 8 }}>{t("ndi.help")}</div>
+      <div style={{ fontSize: 11, opacity: 0.45, marginTop: 8 }}>{t(status?.mac ? "ndi.help.mac" : "ndi.help")}</div>
       <div style={{ fontSize: 10, opacity: 0.35, marginTop: 6 }}>
         {t("ndi.trademark")}{" "}
         <a dir="ltr" href="https://ndi.video" style={{ color: "inherit" }}

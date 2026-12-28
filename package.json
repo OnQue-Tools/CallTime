@@ -1,6 +1,6 @@
 {
   "name": "calltime",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "CallTime — stage countdown timer for live events",
   "author": "OnQue",
   "license": "MIT",
@@ -35,6 +35,7 @@
     "directories": {
       "output": "release"
     },
+    "afterPack": "scripts/mac-sign.js",
     "files": [
       "dist/**/*",
       "electron/**/*",
@@ -44,19 +45,31 @@
       "node_modules/koffi/**/*",
       "node_modules/@koromix/**/*"
     ],
-    "extraResources": [
-      {
-        "from": "vendor/ndi",
-        "to": "ndi"
-      }
-    ],
     "mac": {
+      "identity": null,
       "category": "public.app-category.productivity",
-      "icon": "assets/icon.icns"
+      "icon": "assets/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "CallTime uses the local network so OnQue Room Control and NDI receivers can find this Mac and so it can control other CallTime computers. Without it those do not work; the rest of CallTime does."
+      }
     },
     "win": {
       "target": "nsis",
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.ico",
+      "extraResources": [
+        {
+          "from": "vendor/ndi",
+          "to": "ndi"
+        }
+      ]
     },
     "nsis": {
       "include": "installer/firewall.nsh"

@@ -37,17 +37,26 @@ function broadcastAddresses(interfaces = os.networkInterfaces()) {
 
 // Sends at once, then every `everyMs`. `getInfo()` is read for every beacon; without `targets` the
 // broadcast addresses are recomputed every time too (an adapter may come up after launch).
-function startBeacon({ getInfo, everyMs = 3000, targets, port = BEACON_PORT }) {
-  const sock = dgram.createSocket("udp4");
+// blocked(): none of the last round's beacons could leave for the local network (EHOSTUNREACH on every
+// one). On a Mac that is what a refused Local Network permission looks like (see mac-network.js).
+function startBeacon({ getInfo, everyMs = 3000, targets, port = BEACON_PORT, createSocket = () => dgram.createSocket("udp4") }) {
+  const sock = createSocket();
   let stopped = false;
   let ready = false;
+  let blocked = false;
 
   function send() {
     if (stopped || !ready) return;
     let buf;
     try { buf = buildBeacon(getInfo()); } catch { return; }
-    for (const host of targets ?? broadcastAddresses()) {
-      try { sock.send(buf, port, host, () => {}); } catch { /* next one in a few seconds */ }
+    const hosts = targets ?? broadcastAddresses();
+    const round = { left: hosts.length, unreachable: 0 };
+    const done = (err) => {
+      if (err && err.code === "EHOSTUNREACH") round.unreachable++;
+      if (--round.left === 0 && !stopped) blocked = hosts.length > 0 && round.unreachable === hosts.length;
+    };
+    for (const host of hosts) {
+      try { sock.send(buf, port, host, done); } catch (e) { done(e); /* next one in a few seconds */ }
     }
   }
 
@@ -63,6 +72,7 @@ function startBeacon({ getInfo, everyMs = 3000, targets, port = BEACON_PORT }) {
   timer.unref();
 
   return {
+    blocked: () => blocked,
     stop() {
       if (stopped) return;
       stopped = true;

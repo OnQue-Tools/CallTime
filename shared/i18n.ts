@@ -83,6 +83,8 @@ const en: Strings = {
   "remote.off": "Remote control is off",
   "remote.error": "Could not open port",
   "remote.help": "In Companion, add the “OnQue CallTime” connection and enter this computer's IP address and port.",
+  "remote.macNetwork": "On this Mac, macOS asks once whether CallTime may use the local network. Without it, OnQue Room Control cannot find this Mac by itself, CallTime cannot control other CallTime computers and NDI receivers cannot find its NDI output; the rest of CallTime keeps working. To allow it: System Settings > Privacy & Security > Local Network.",
+  "remote.macBlocked": "CallTime cannot reach the local network right now. If this Mac is connected, macOS is blocking it: allow CallTime in System Settings > Privacy & Security > Local Network.",
   // NDI output
   "section.ndi": "NDI Output",
   "ndi.enable.title": "Send the stage picture as NDI",
@@ -95,6 +97,8 @@ const en: Strings = {
   "ndi.off": "NDI output is off",
   "ndi.error": "NDI can't start",
   "ndi.help": "Pick this source in vMix, OBS, a video mixer or NDI Studio Monitor on the same network. The first time, Windows may ask to let CallTime through the firewall: allow it.",
+  "ndi.help.mac": "Pick this source in vMix, OBS, a video mixer or NDI Video Monitor on the same network. CallTime uses the free NDI runtime on this Mac: NDI Tools for Mac has it. macOS must also allow CallTime on the local network, or receivers will not find this source: System Settings > Privacy & Security > Local Network.",
+  "ndi.unsupported": "NDI output is in the Windows and Mac versions of CallTime only.",
   "ndi.trademark": "NDI® is a registered trademark of Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "This PC",
@@ -198,6 +202,8 @@ const de: Strings = {
   "remote.off": "Fernsteuerung ist aus",
   "remote.error": "Port konnte nicht geöffnet werden",
   "remote.help": "Füge in Companion die Verbindung „OnQue CallTime“ hinzu und gib die IP-Adresse und den Port dieses Computers ein.",
+  "remote.macNetwork": "Auf diesem Mac fragt macOS einmal, ob CallTime das lokale Netzwerk verwenden darf. Ohne diese Erlaubnis findet OnQue Room Control diesen Mac nicht von selbst, CallTime kann keine anderen CallTime-Computer steuern, und NDI-Empfänger finden die NDI-Ausgabe nicht; der Rest von CallTime funktioniert weiter. Erlauben unter: Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.",
+  "remote.macBlocked": "CallTime erreicht das lokale Netzwerk gerade nicht. Wenn dieser Mac verbunden ist, blockiert macOS den Zugriff: CallTime unter Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk erlauben.",
   // NDI output
   "section.ndi": "NDI-Ausgabe",
   "ndi.enable.title": "Bühnenbild als NDI senden",
@@ -210,6 +216,8 @@ const de: Strings = {
   "ndi.off": "NDI-Ausgabe ist aus",
   "ndi.error": "NDI kann nicht starten",
   "ndi.help": "Wähle diese Quelle in vMix, OBS, einem Bildmischer oder NDI Studio Monitor im selben Netzwerk. Beim ersten Mal fragt Windows eventuell, ob CallTime durch die Firewall darf: erlauben.",
+  "ndi.help.mac": "Wähle diese Quelle in vMix, OBS, einem Bildmischer oder NDI Video Monitor im selben Netzwerk. CallTime nutzt die kostenlose NDI-Laufzeit auf diesem Mac: NDI Tools für Mac enthält sie. macOS muss CallTime außerdem im lokalen Netzwerk erlauben, sonst finden Empfänger diese Quelle nicht: Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.",
+  "ndi.unsupported": "Die NDI-Ausgabe gibt es nur in den Versionen von CallTime für Windows und Mac.",
   "ndi.trademark": "NDI® ist eine eingetragene Marke der Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "Dieser PC",
@@ -313,6 +321,8 @@ const fr: Strings = {
   "remote.off": "Le contrôle à distance est désactivé",
   "remote.error": "Impossible d'ouvrir le port",
   "remote.help": "Dans Companion, ajoutez la connexion « OnQue CallTime » et saisissez l'adresse IP et le port de cet ordinateur.",
+  "remote.macNetwork": "Sur ce Mac, macOS demande une fois si CallTime peut utiliser le réseau local. Sans cet accès, OnQue Room Control ne trouve pas ce Mac tout seul, CallTime ne peut pas contrôler d'autres ordinateurs CallTime et les récepteurs NDI ne trouvent pas sa sortie NDI ; le reste de CallTime continue de fonctionner. Pour l'autoriser : Réglages Système > Confidentialité et sécurité > Réseau local.",
+  "remote.macBlocked": "CallTime n'atteint pas le réseau local pour le moment. Si ce Mac est connecté, macOS le bloque : autorisez CallTime dans Réglages Système > Confidentialité et sécurité > Réseau local.",
   // NDI output
   "section.ndi": "Sortie NDI",
   "ndi.enable.title": "Envoyer l'image de scène en NDI",
@@ -325,6 +335,8 @@ const fr: Strings = {
   "ndi.off": "La sortie NDI est désactivée",
   "ndi.error": "NDI ne peut pas démarrer",
   "ndi.help": "Choisissez cette source dans vMix, OBS, un mélangeur vidéo ou NDI Studio Monitor sur le même réseau. La première fois, Windows peut demander d'autoriser CallTime dans le pare-feu : acceptez.",
+  "ndi.help.mac": "Choisissez cette source dans vMix, OBS, un mélangeur vidéo ou NDI Video Monitor sur le même réseau. CallTime utilise le runtime NDI gratuit de ce Mac : NDI Tools pour Mac le contient. macOS doit aussi autoriser CallTime sur le réseau local, sinon les récepteurs ne trouveront pas cette source : Réglages Système > Confidentialité et sécurité > Réseau local.",
+  "ndi.unsupported": "La sortie NDI n'existe que dans les versions Windows et Mac de CallTime.",
   "ndi.trademark": "NDI® est une marque déposée de Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "Ce PC",
@@ -428,6 +440,8 @@ const he: Strings = {
   "remote.off": "שליטה מרחוק כבויה",
   "remote.error": "לא ניתן לפתוח את הפורט",
   "remote.help": "ב-Companion, הוסיפו את החיבור “OnQue CallTime” והזינו את כתובת ה-IP והפורט של מחשב זה.",
+  "remote.macNetwork": "ב-Mac הזה macOS שואל פעם אחת אם CallTime רשאי להשתמש ברשת המקומית. בלי האישור, OnQue Room Control לא ימצא את ה-Mac הזה לבד, CallTime לא יוכל לשלוט במחשבי CallTime אחרים וקולטי NDI לא ימצאו את יציאת ה-NDI שלו; שאר CallTime ממשיך לעבוד. לאישור: System Settings > Privacy & Security > Local Network.",
+  "remote.macBlocked": "CallTime לא מגיע כרגע לרשת המקומית. אם ה-Mac הזה מחובר, macOS חוסם אותו: אשרו את CallTime ב-System Settings > Privacy & Security > Local Network.",
   // NDI output
   "section.ndi": "יציאת NDI",
   "ndi.enable.title": "שלח את תמונת הבמה ב-NDI",
@@ -440,6 +454,8 @@ const he: Strings = {
   "ndi.off": "יציאת NDI כבויה",
   "ndi.error": "NDI לא מצליח לעלות",
   "ndi.help": "בחרו את המקור הזה ב-vMix, ב-OBS, במיקסר וידאו או ב-NDI Studio Monitor באותה רשת. בפעם הראשונה Windows עשוי לשאול אם לאפשר ל-CallTime לעבור בחומת האש: אשרו.",
+  "ndi.help.mac": "בחרו את המקור הזה ב-vMix, ב-OBS, במיקסר וידאו או ב-NDI Video Monitor באותה רשת. CallTime משתמש ברכיב ההרצה החינמי של NDI שב-Mac הזה: הוא מגיע עם NDI Tools ל-Mac. בנוסף macOS צריך לאשר ל-CallTime את הרשת המקומית, אחרת הקולטים לא ימצאו את המקור: System Settings > Privacy & Security > Local Network.",
+  "ndi.unsupported": "פלט NDI קיים רק בגרסאות Windows ו-Mac של CallTime.",
   "ndi.trademark": "NDI® הוא סימן מסחרי רשום של Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "מחשב זה",
@@ -543,6 +559,8 @@ const it: Strings = {
   "remote.off": "Il controllo remoto è disattivato",
   "remote.error": "Impossibile aprire la porta",
   "remote.help": "In Companion, aggiungi la connessione “OnQue CallTime” e inserisci l'indirizzo IP e la porta di questo computer.",
+  "remote.macNetwork": "Su questo Mac, macOS chiede una volta se CallTime può usare la rete locale. Senza questo permesso, OnQue Room Control non trova questo Mac da solo, CallTime non può controllare altri computer CallTime e i ricevitori NDI non trovano la sua uscita NDI; il resto di CallTime continua a funzionare. Per consentirlo: Impostazioni di Sistema > Privacy e sicurezza > Rete locale.",
+  "remote.macBlocked": "CallTime non raggiunge la rete locale in questo momento. Se questo Mac è connesso, macOS lo sta bloccando: consenti CallTime in Impostazioni di Sistema > Privacy e sicurezza > Rete locale.",
   // NDI output
   "section.ndi": "Uscita NDI",
   "ndi.enable.title": "Invia l'immagine del palco in NDI",
@@ -555,6 +573,8 @@ const it: Strings = {
   "ndi.off": "L'uscita NDI è spenta",
   "ndi.error": "NDI non riesce ad avviarsi",
   "ndi.help": "Scegli questa sorgente in vMix, OBS, un mixer video o NDI Studio Monitor sulla stessa rete. La prima volta Windows può chiedere di far passare CallTime dal firewall: consenti.",
+  "ndi.help.mac": "Scegli questa sorgente in vMix, OBS, un mixer video o NDI Video Monitor sulla stessa rete. CallTime usa il runtime NDI gratuito di questo Mac: è incluso in NDI Tools per Mac. macOS deve anche consentire a CallTime la rete locale, altrimenti i ricevitori non trovano questa sorgente: Impostazioni di Sistema > Privacy e sicurezza > Rete locale.",
+  "ndi.unsupported": "L'uscita NDI c'è solo nelle versioni Windows e Mac di CallTime.",
   "ndi.trademark": "NDI® è un marchio registrato di Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "Questo PC",
@@ -658,6 +678,8 @@ const nl: Strings = {
   "remote.off": "Afstandsbediening staat uit",
   "remote.error": "Kon de poort niet openen",
   "remote.help": "Voeg in Companion de verbinding “OnQue CallTime” toe en vul het IP-adres en de poort van deze computer in.",
+  "remote.macNetwork": "Op deze Mac vraagt macOS één keer of CallTime het lokale netwerk mag gebruiken. Zonder die toestemming vindt OnQue Room Control deze Mac niet vanzelf, kan CallTime geen andere CallTime-computers bedienen en vinden NDI-ontvangers de NDI-uitvoer niet; de rest van CallTime blijft werken. Toestaan: Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk.",
+  "remote.macBlocked": "CallTime bereikt het lokale netwerk nu niet. Als deze Mac verbonden is, blokkeert macOS het: sta CallTime toe in Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk.",
   // NDI output
   "section.ndi": "NDI-uitvoer",
   "ndi.enable.title": "Podiumbeeld als NDI versturen",
@@ -670,6 +692,8 @@ const nl: Strings = {
   "ndi.off": "NDI-uitvoer staat uit",
   "ndi.error": "NDI kan niet starten",
   "ndi.help": "Kies deze bron in vMix, OBS, een videomixer of NDI Studio Monitor op hetzelfde netwerk. De eerste keer kan Windows vragen of CallTime door de firewall mag: sta dat toe.",
+  "ndi.help.mac": "Kies deze bron in vMix, OBS, een videomixer of NDI Video Monitor op hetzelfde netwerk. CallTime gebruikt de gratis NDI-runtime op deze Mac: die zit in NDI Tools voor Mac. macOS moet CallTime ook toestaan op het lokale netwerk, anders vinden ontvangers deze bron niet: Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk.",
+  "ndi.unsupported": "NDI-uitvoer zit alleen in de Windows- en Mac-versie van CallTime.",
   "ndi.trademark": "NDI® is een geregistreerd handelsmerk van Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "Deze pc",
@@ -773,6 +797,8 @@ const pt: Strings = {
   "remote.off": "O controlo remoto está desligado",
   "remote.error": "Não foi possível abrir a porta",
   "remote.help": "No Companion, adicione a ligação “OnQue CallTime” e introduza o endereço IP e a porta deste computador.",
+  "remote.macNetwork": "Neste Mac, o macOS pergunta uma vez se o CallTime pode usar a rede local. Sem essa permissão, o OnQue Room Control não encontra este Mac sozinho, o CallTime não consegue controlar outros computadores com CallTime e os receptores NDI não encontram a saída NDI; o restante do CallTime continua funcionando. Para permitir: Ajustes do Sistema > Privacidade e Segurança > Rede Local.",
+  "remote.macBlocked": "O CallTime não está alcançando a rede local agora. Se este Mac está conectado, o macOS está bloqueando: permita o CallTime em Ajustes do Sistema > Privacidade e Segurança > Rede Local.",
   // NDI output
   "section.ndi": "Saída NDI",
   "ndi.enable.title": "Enviar a imagem do palco por NDI",
@@ -785,6 +811,8 @@ const pt: Strings = {
   "ndi.off": "A saída NDI está desligada",
   "ndi.error": "O NDI não consegue iniciar",
   "ndi.help": "Escolha esta fonte no vMix, no OBS, em um mixer de vídeo ou no NDI Studio Monitor na mesma rede. Na primeira vez, o Windows pode perguntar se deixa o CallTime passar pelo firewall: permita.",
+  "ndi.help.mac": "Escolha esta fonte no vMix, no OBS, em um mixer de vídeo ou no NDI Video Monitor na mesma rede. O CallTime usa o runtime NDI gratuito deste Mac: ele vem com o NDI Tools para Mac. O macOS também precisa permitir o CallTime na rede local, senão os receptores não encontram esta fonte: Ajustes do Sistema > Privacidade e Segurança > Rede Local.",
+  "ndi.unsupported": "A saída NDI existe só nas versões do CallTime para Windows e Mac.",
   "ndi.trademark": "NDI® é uma marca registrada da Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "Este PC",
@@ -888,6 +916,8 @@ const es: Strings = {
   "remote.off": "El control remoto está desactivado",
   "remote.error": "No se pudo abrir el puerto",
   "remote.help": "En Companion, añade la conexión «OnQue CallTime» e introduce la dirección IP y el puerto de este equipo.",
+  "remote.macNetwork": "En este Mac, macOS pregunta una vez si CallTime puede usar la red local. Sin ese permiso, OnQue Room Control no encuentra este Mac por sí solo, CallTime no puede controlar otros ordenadores con CallTime y los receptores NDI no encuentran su salida NDI; el resto de CallTime sigue funcionando. Para permitirlo: Ajustes del Sistema > Privacidad y seguridad > Red local.",
+  "remote.macBlocked": "CallTime no llega a la red local en este momento. Si este Mac está conectado, macOS lo está bloqueando: permite CallTime en Ajustes del Sistema > Privacidad y seguridad > Red local.",
   // NDI output
   "section.ndi": "Salida NDI",
   "ndi.enable.title": "Enviar la imagen del escenario por NDI",
@@ -900,6 +930,8 @@ const es: Strings = {
   "ndi.off": "La salida NDI está apagada",
   "ndi.error": "NDI no puede iniciarse",
   "ndi.help": "Elige esta fuente en vMix, OBS, un mezclador de vídeo o NDI Studio Monitor en la misma red. La primera vez, Windows puede preguntar si deja pasar CallTime por el firewall: permítelo.",
+  "ndi.help.mac": "Elige esta fuente en vMix, OBS, un mezclador de vídeo o NDI Video Monitor en la misma red. CallTime usa el runtime NDI gratuito de este Mac: viene con NDI Tools para Mac. macOS también debe permitir CallTime en la red local; si no, los receptores no encuentran esta fuente: Ajustes del Sistema > Privacidad y seguridad > Red local.",
+  "ndi.unsupported": "La salida NDI existe solo en las versiones de CallTime para Windows y Mac.",
   "ndi.trademark": "NDI® es una marca registrada de Vizrt NDI AB.",
   // Multi-machine control
   "tabs.thisPc": "Este PC",

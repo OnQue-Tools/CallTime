@@ -11,11 +11,13 @@ const { listDisplays, parseOutputCommand, parseOutputSettings } = require("./rem
 const { clampLabel } = require("./label");
 const { resolveMachineId, freshMachineId } = require("./machine-id");
 const { startBeacon } = require("./beacon");
+const { gatesLocalNetwork } = require("./mac-network");
 const { probeCallTime } = require("./remote-client");
 const { createRemoteManager } = require("./remotes");
 const { createNdiOutput } = require("./ndi-output");
 const { createNdiView } = require("./ndi-view");
-const { openNdiSender } = require("./ndi-lib");
+const { openNdiSender, ndiSupported } = require("./ndi-lib");
+const { aboutBox, aboutLink } = require("./about");
 
 // ─── Electron Store (simple JSON persistence) ─────────────────────────────────
 // We roll our own tiny store to avoid the ESM/CJS dance with electron-store v9+
@@ -212,7 +214,8 @@ function createControlWindow() {
 
 let ndiWin = null;
 
-// Packaged: resources\ndi (see "extraResources" in package.json). From source: vendor\ndi.
+// Windows, packaged: resources\ndi (see "extraResources" in package.json); from source: vendor\ndi.
+// On a Mac nothing is there, and ndi-lib.js goes on to the NDI runtime installed on the Mac.
 function ndiRuntimeDir() {
   return app.isPackaged ? path.join(process.resourcesPath, "ndi") : path.join(__dirname, "..", "vendor", "ndi");
 }
@@ -232,7 +235,12 @@ function openNdiView(opts) {
 
 function ndiStatus() {
   const s = ndi.status();
-  return { ...s, source: `${os.hostname().toUpperCase()} (${s.name})` }; // as NDI lists it on the network
+  // source: as NDI lists it on the network. unsupported: not this system (Linux): Settings says so, with no
+  // switch. mac: Settings shows the Mac's own help (the runtime on the Mac, the Local Network permission).
+  return {
+    ...s, source: `${os.hostname().toUpperCase()} (${s.name})`,
+    unsupported: !ndiSupported(), mac: process.platform === "darwin",
+  };
 }
 
 const ndi = createNdiOutput({
@@ -460,6 +468,14 @@ ipcMain.handle("displays:list", () => {
   }));
 });
 
+// macOS uses "simple" fullscreen for the output: it fills the display at once, with no new Space
+// and no slide animation (native fullscreen would ignore a move while it animates).
+function setOutputFullScreen(on) {
+  if (!outputWin || outputWin.isDestroyed()) return;
+  if (process.platform === "darwin") outputWin.setSimpleFullScreen(on);
+  else outputWin.setFullScreen(on);
+}
+
 // Full-screen on that display (the control window's display buttons, and the remote API's output open).
 function openOutputOnDisplay(displayId) {
   const displays = screen.getAllDisplays();
@@ -467,11 +483,11 @@ function openOutputOnDisplay(displayId) {
   const { x, y, width, height } = target.bounds;
   if (outputWin && !outputWin.isDestroyed()) {
     // Exit fullscreen first so setBounds can reposition across displays on Windows
-    outputWin.setFullScreen(false);
+    setOutputFullScreen(false);
     setTimeout(() => {
       if (!outputWin || outputWin.isDestroyed()) return;
       outputWin.setBounds({ x, y, width, height });
-      outputWin.setFullScreen(true);
+      setOutputFullScreen(true);
       outputWin.focus();
       setTimeout(broadcast, 300);
     }, 100);
@@ -490,7 +506,7 @@ function openOutputOnDisplay(displayId) {
   });
   outputWin.loadURL(OUTPUT_URL);
   outputWin.webContents.once("did-finish-load", () => {
-    if (outputWin && !outputWin.isDestroyed()) outputWin.setFullScreen(true);
+    setOutputFullScreen(true);
     setTimeout(broadcast, 150);
   });
   outputWin.on("closed", () => { outputWin = null; setTimeout(broadcast, 50); });
@@ -754,6 +770,7 @@ function startRemoteServer() {
 // Discovery beacon (UDP 8761, send-only) so OnQue Room Control can find this CallTime and tell
 // "Remote Control off / port blocked" from "switched off". See electron/beacon.js.
 let beacon = null;
+const MAC_LOCAL_NETWORK = gatesLocalNetwork(process.platform, os.release());
 
 function startDiscoveryBeacon() {
   if (beacon) return;
@@ -785,6 +802,9 @@ function remoteInfo() {
     listening: !!(remoteServer && remoteServer.listening),
     error: remoteError,
     addresses,
+    // A Mac that asks about the local network, and whether the beacon is getting out (mac-network.js)
+    macLocalNetwork: MAC_LOCAL_NETWORK,
+    localNetworkBlocked: MAC_LOCAL_NETWORK && !!(beacon && beacon.blocked()),
   };
 }
 
@@ -830,6 +850,15 @@ const HELP_TEXT = [
   "More info at onque.io",
 ].join("\n");
 
+// The About box (about.js), the same on Windows and macOS. A link opens in the default browser or
+// mail program only when its button is pressed; showing the box opens nothing.
+function showAbout() {
+  dialog.showMessageBox(controlWin || null, aboutBox(app.getVersion(), settings.language)).then(({ response }) => {
+    const url = aboutLink(response);
+    if (url) shell.openExternal(url);
+  });
+}
+
 function buildMenu() {
   const isMac = process.platform === "darwin";
   const currentLang = settings.language ?? "en";
@@ -847,7 +876,7 @@ function buildMenu() {
     ...(isMac ? [{
       label: app.name,
       submenu: [
-        { role: "about" },
+        { label: `About ${app.name}`, click() { showAbout(); } },
         { type: "separator" },
         { role: "services" },
         { type: "separator" },
@@ -864,6 +893,8 @@ function buildMenu() {
         isMac ? { role: "close" } : { role: "quit", label: "Exit" },
       ],
     },
+    // macOS: copy/paste/undo in text boxes only work through an Edit menu.
+    ...(isMac ? [{ role: "editMenu" }] : []),
     {
       label: "View",
       // Shortcuts are handled in before-input-event; accelerators here are display-only.
@@ -887,6 +918,7 @@ function buildMenu() {
         },
       })),
     },
+    ...(isMac ? [{ role: "windowMenu" }] : []),
     {
       label: "Help",
       submenu: [
@@ -913,18 +945,7 @@ function buildMenu() {
         },
         ...(!isMac ? [
           { type: "separator" },
-          {
-            label: "About CallTime",
-            click() {
-              dialog.showMessageBox(controlWin || null, {
-                type: "info",
-                title: "About CallTime",
-                message: `CallTime  v${app.getVersion()}`,
-                detail: "Professional countdown timer for live events.\n\nonque.io\n\nNDI® is a registered trademark of Vizrt NDI AB. ndi.video",
-                buttons: ["Close"],
-              });
-            },
-          },
+          { label: "About CallTime", click() { showAbout(); } },
         ] : []),
       ],
     },
@@ -951,11 +972,13 @@ app.whenReady().then(async () => {
   });
 });
 
+// Closing the control window quits CallTime on every system, macOS included: a CallTime left
+// running without a window would have its remote server stopped and nothing on screen.
 app.on("window-all-closed", () => {
   stopTimerInterval();
   stopRemoteServer();
   remotes.stopAll();
-  if (process.platform !== "darwin") app.quit();
+  app.quit();
 });
 
 app.on("will-quit", stopDiscoveryBeacon);

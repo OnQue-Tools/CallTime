@@ -6,14 +6,17 @@ Free and open source, no account required. Part of the [OnQue](https://onque.io)
 
 ## Download
 
-Current version: **1.4.2** (Windows), **1.2.0** (macOS)
+Current version: **1.4.3** (Windows and macOS)
 
-- **Windows:** [calltime-setup-win-1.4.2.exe](https://github.com/OnQue-Tools/CallTime/releases/download/v1.4.2/calltime-setup-win-1.4.2.exe)
-- **macOS (Apple Silicon):** [calltime-mac-arm64-1.2.0.dmg](https://github.com/OnQue-Tools/CallTime/releases/download/v1.2.0/calltime-mac-arm64-1.2.0.dmg)
+- **Windows:** [calltime-setup-win-1.4.3.exe](https://github.com/OnQue-Tools/CallTime/releases/download/v1.4.3/calltime-setup-win-1.4.3.exe)
+- **macOS (Apple Silicon):** [calltime-mac-arm64-1.4.3.dmg](https://github.com/OnQue-Tools/CallTime/releases/download/v1.4.3/calltime-mac-arm64-1.4.3.dmg)
 
 All versions are on the [Releases page](https://github.com/OnQue-Tools/CallTime/releases).
 
 The macOS build is for Apple Silicon (M1 and later). On first open, allow it under **System Settings → Privacy & Security**.
+macOS also asks once to let CallTime use the local network: OnQue Room Control, controlling other CallTimes and
+NDI output need it, the rest of CallTime works without it. NDI output on a Mac uses the free NDI runtime
+installed there ([NDI Tools](https://ndi.video/tools/) has it).
 
 ## What it does
 
@@ -21,7 +24,7 @@ The macOS build is for Apple Silicon (M1 and later). On first open, allow it und
 - Countdowns by typing MM:SS, 5m30s or quick presets, with flash messages and red overtime
 - Control other CallTimes on your network from one touch screen, with show presets that cue every machine at once
 - Stream Deck control through Bitfocus Companion
-- NDI® output: the stage picture on your network with no stage screen needed (Windows)
+- NDI® output: the stage picture on your network with no stage screen needed (Windows and Mac)
 
 ## Stream Deck control (Bitfocus Companion)
 
@@ -46,7 +49,8 @@ Copyright © 2026 OnQue. CallTime is published under the MIT licence; the text i
 
 The MIT licence covers CallTime's own code. The NDI runtime is © Vizrt NDI AB and stays under the NDI SDK
 licence. It is not in this repository (see *NDI output* below); its notices are in
-`vendor/ndi/Processing.NDI.Lib.Licenses.txt`, and the installers (from 1.4.0) include the runtime.
+`vendor/ndi/Processing.NDI.Lib.Licenses.txt`. The Windows installers (from 1.4.0) include the runtime; the Mac
+app uses the one installed on the Mac.
 
 ## Developer notes
 
@@ -139,15 +143,20 @@ Once open, drag it to your projector or second screen and press `F11` / make it 
 named `PC-NAME (CallTime)`, at 1920×1080 and 25, 30, 50 or 60 frames a second. It needs no stage screen: a
 hidden copy of the output page is drawn off screen (`electron/ndi-view.js`) and each frame is handed to the NDI
 runtime (`electron/ndi-lib.js`, through [koffi](https://koffi.dev)); `electron/ndi-output.js` decides when
-things start and stop. While nobody is receiving, one frame a second goes out. Off by default. Windows x64 only.
+things start and stop. While nobody is receiving, one frame a second goes out. Off by default. Windows x64 and Mac.
 
-The NDI runtime is not part of this repository. To use NDI output from source, or to build an installer, copy
+The NDI runtime is not part of this repository. To use NDI output from source on Windows, or to build an installer, copy
 `Processing.NDI.Lib.x64.dll` (NDI 6, from the [NDI SDK](https://ndi.video) or an installed NDI Tools) into
 `vendor/ndi`, next to the licence text that is already there. Without it CallTime runs and NDI output reports that
 the runtime is missing; the two tests that need the file are skipped.
 
-In the installers the runtime (NDI 6.3.2, with its licence text) ships inside the
+In the Windows installers the runtime (NDI 6.3.2, with its licence text) ships inside the
 app in `resources\ndi`; nothing is installed on the PC. To update it, replace both files from a newer NDI SDK.
+
+On a Mac, CallTime does not carry the runtime: it uses the `libndi.dylib` on the Mac, looked for where
+`NDI_RUNTIME_DIR_V6` points, in `/usr/local/lib` (NDI's runtime installer), in the NDI SDK, then inside NDI Tools'
+programs. Without one, switching NDI on says what to install. macOS also asks once for *Local Network*; without it
+receivers do not find the source.
 NDI® is a registered trademark of Vizrt NDI AB. [ndi.video](https://ndi.video)
 
 ### Keyboard shortcuts (Control window)

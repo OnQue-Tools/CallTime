@@ -77,3 +77,30 @@ test("in Hebrew the words are Hebrew and the source name stays as it is", () => 
   expect(html({}, base, he)).toContain(translations.he["ndi.enable.title"]);
   expect(translations.he["ndi.enable.title"]).not.toBe(translations.en["ndi.enable.title"]);
 });
+
+test("where NDI output is not built (Linux): it says which versions have it, with no switch to a thing that cannot start", () => {
+  const out = html({ ndiEnabled: true }, { ...base, unsupported: true, on: true, error: "NDI output is in the Windows and Mac versions of CallTime only" });
+  expect(out).toContain(translations.en["section.ndi"]);
+  expect(out).toContain("NDI output is in the Windows and Mac versions of CallTime only.");
+  expect(out).not.toContain('role="switch"');
+  expect(out).not.toContain("firewall");
+  expect(out).not.toContain("<select");
+});
+
+test("on a Mac: the same switch, and help that names the Mac's own needs instead of the Windows firewall", () => {
+  const out = html({}, { ...base, mac: true });
+  expect(out).toContain('role="switch"');
+  expect(out).not.toContain("firewall");
+  expect(out).toContain("NDI Tools");                                     // the runtime is not inside CallTime
+  expect(out).toContain("System Settings &gt; Privacy &amp; Security &gt; Local Network");
+  expect(out).toContain("receivers will not find");                      // what does not work without the permission
+  expect(html({}, base)).toContain("firewall");                          // Windows keeps its own help
+});
+
+test("every language has the Mac help, with the path in System Settings", () => {
+  for (const lang of ["en", "de", "fr", "he", "it", "nl", "pt", "es"] as const) {
+    expect(translations[lang]["ndi.help.mac"], lang).toMatch(/ > .+ > /);
+    expect(translations[lang]["ndi.help.mac"], lang).toContain("NDI Tools");
+    expect(translations[lang]["ndi.unsupported"], lang).toContain("Mac");
+  }
+});

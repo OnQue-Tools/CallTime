@@ -62,6 +62,8 @@ export interface NdiStatus {
   fps: number;
   receivers: number;           // how many are taking the picture
   error: string | null;
+  unsupported?: boolean;       // NDI output is not built for this system (it is for Windows and Mac)
+  mac?: boolean;               // on a Mac: the help names the NDI runtime on the Mac and Local Network
 }
 
 export interface RemoteInfo {
@@ -70,6 +72,8 @@ export interface RemoteInfo {
   listening: boolean;
   error: string | null;
   addresses: string[];         // this machine's IPv4 addresses
+  macLocalNetwork?: boolean;   // a Mac where macOS asks whether CallTime may use the local network
+  localNetworkBlocked?: boolean; // on such a Mac: nothing is getting out to the local network right now
 }
 
 // ─── IPC Channel Names ────────────────────────────────────────────────────────

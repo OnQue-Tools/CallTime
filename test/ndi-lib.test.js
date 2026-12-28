@@ -5,13 +5,17 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
-const { ndiRuntimeFile, frameFor, FRAME_LAYOUT, describeRuntime, openNdiSender } = require("../electron/ndi-lib");
+const { ndiRuntimeFile, frameFor, FRAME_LAYOUT, describeRuntime, openNdiSender, ndiSupported, macRuntimeFile } = require("../electron/ndi-lib");
 
 const vendor = path.join(__dirname, "..", "vendor", "ndi");
 const windows64 = process.platform === "win32" && process.arch === "x64";
 // The runtime is NDI's own file and is not in the public repository: see "NDI output" in the README.
 const haveRuntime = windows64 && fs.existsSync(path.join(vendor, "Processing.NDI.Lib.x64.dll"));
 const noRuntime = !haveRuntime && "the NDI runtime is not in vendor\\ndi (see the README)";
+const mac = process.platform === "darwin";
+// On a Mac the runtime is the one installed there (NDI Tools or NDI's runtime); the tests that call it
+// run only where it is found.
+const macRuntime = mac ? macRuntimeFile(path.join(__dirname, "..", "vendor", "ndi-mac")) : null;
 
 test("the runtime and its licence text are in vendor\\ndi, where the installer takes them from", { skip: noRuntime }, () => {
   assert.equal(ndiRuntimeFile(vendor), path.join(vendor, "Processing.NDI.Lib.x64.dll"));
@@ -21,7 +25,8 @@ test("the runtime and its licence text are in vendor\\ndi, where the installer t
 
 test("the installer ships the runtime outside the app archive, with koffi's native part", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
-  assert.deepEqual(pkg.build.extraResources, [{ from: "vendor/ndi", to: "ndi" }]);
+  assert.deepEqual(pkg.build.win.extraResources, [{ from: "vendor/ndi", to: "ndi" }]);
+  assert.equal(pkg.build.extraResources, undefined, "the Windows runtime stays out of the Mac and Linux apps");
   assert.ok(pkg.dependencies.koffi, "koffi is a runtime dependency");
   assert.ok(pkg.build.asarUnpack.some((p) => p.includes("koffi")), "native code can't load from inside the archive");
 });
@@ -47,7 +52,7 @@ test("a frame is described to NDI as the SDK's NDIlib_video_frame_v2_t lays it o
   assert.equal(frame.p_metadata, null);
 });
 
-test("koffi lays the frame out the same way (it is what actually builds the bytes)", { skip: !windows64 }, () => {
+test("koffi lays the frame out the same way (it is what actually builds the bytes)", { skip: !(windows64 || mac) }, () => {
   const koffi = require("koffi");
   const { VideoFrame } = describeRuntime.types(koffi);
   assert.equal(koffi.sizeof(VideoFrame), FRAME_LAYOUT.size);
@@ -56,7 +61,48 @@ test("koffi lays the frame out the same way (it is what actually builds the byte
   }
 });
 
-test("no runtime where it should be: a reason a person can act on, not a crash", () => {
+test("NDI output is for 64-bit Windows and for Macs; anywhere else the reason says so", () => {
+  assert.equal(ndiSupported("win32", "x64"), true);
+  assert.equal(ndiSupported("darwin", "arm64"), true);
+  assert.equal(ndiSupported("darwin", "x64"), true);
+  assert.equal(ndiSupported("win32", "arm64"), false);
+  assert.equal(ndiSupported("linux", "x64"), false);
+  assert.throws(() => ndiRuntimeFile(vendor, { platform: "linux", arch: "x64" }), /Windows and Mac/);
+});
+
+// CallTime for Mac does not carry NDI's runtime: it uses the one on the Mac, the way SlideQueue does.
+const only = (...files) => (f) => files.includes(f);
+const TOOLS = "/Applications/NDI Video Monitor.app/Contents/Frameworks/libndi.dylib";
+
+test("on a Mac the runtime is looked for where NDI puts it, most deliberate place first", () => {
+  const all = only("/b/libndi.dylib", "/opt/ndi/libndi.dylib", "/usr/local/lib/libndi.dylib",
+    "/Library/NDI SDK for Apple/lib/macOS/libndi.dylib", TOOLS);
+  const env = { NDI_RUNTIME_DIR_V6: "/opt/ndi/" };
+  const inApps = () => [TOOLS];
+  assert.equal(macRuntimeFile("/b", { env, isFile: all, inApps }), "/b/libndi.dylib", "a copy put beside the app");
+  assert.equal(macRuntimeFile("/none", { env, isFile: all, inApps }), "/opt/ndi/libndi.dylib", "where NDI_RUNTIME_DIR_V6 points");
+  assert.equal(macRuntimeFile("/none", { env: {}, isFile: all, inApps }), "/usr/local/lib/libndi.dylib", "NDI's runtime installer");
+  assert.equal(macRuntimeFile("/none", { env: {}, isFile: only("/Library/NDI SDK for Apple/lib/macOS/libndi.dylib", TOOLS), inApps }),
+    "/Library/NDI SDK for Apple/lib/macOS/libndi.dylib", "the NDI SDK");
+  assert.equal(macRuntimeFile("/none", { env: {}, isFile: only(TOOLS), inApps }), TOOLS, "inside NDI Tools' programs");
+  assert.equal(macRuntimeFile("/none", { env: {}, isFile: () => false, inApps }), null);
+});
+
+test("no NDI runtime on the Mac: the reason says what to install and where from", () => {
+  const nothing = { platform: "darwin", arch: "arm64", env: {}, isFile: () => false, inApps: () => [] };
+  assert.throws(() => ndiRuntimeFile("/none", nothing),
+    (e) => /free NDI runtime/.test(e.message) && /not on this Mac/.test(e.message)
+      && /NDI Tools for Mac/.test(e.message) && /ndi\.link\/NDIRedistV6Apple/.test(e.message));
+  assert.equal(ndiRuntimeFile("/none", { ...nothing, isFile: only(TOOLS), inApps: () => [TOOLS] }), TOOLS);
+});
+
+test("the Mac's own runtime loads and says which NDI it is", { skip: !macRuntime }, () => {
+  const info = describeRuntime(path.join(__dirname, "..", "vendor", "ndi-mac"));
+  assert.match(info.version, /NDI/i);
+  assert.equal(info.ok, true, "this processor can run NDI");
+});
+
+test("no runtime where it should be: a reason a person can act on, not a crash", { skip: !windows64 }, () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), "ct-ndi-"));
   assert.throws(() => openNdiSender("CallTime", empty), /NDI runtime is missing.*reinstall CallTime/i);
 });

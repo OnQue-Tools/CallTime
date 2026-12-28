@@ -1,6 +1,8 @@
 "use strict";
-// The NDI runtime, called through koffi. The runtime (Processing.NDI.Lib.x64.dll, NDI 6) ships with the app,
-// so nothing has to be installed on the PC. Only what a video sender needs is declared here.
+// The NDI runtime, called through koffi. Only what a video sender needs is declared here.
+//   Windows: the runtime (Processing.NDI.Lib.x64.dll, NDI 6) ships with the app, nothing is installed on the PC.
+//   Mac: CallTime does not carry the runtime. It uses the one on the Mac (libndi.dylib): NDI's own runtime
+//        installer puts it in /usr/local/lib, and NDI Tools' programs each hold a copy.
 // Layout and constants are from the NDI SDK headers (Processing.NDI.structs.h, Processing.NDI.Send.h).
 const path = require("path");
 const fs = require("fs");
@@ -16,8 +18,49 @@ const FRAME_LAYOUT = {
   timecode: 32, p_data: 40, line_stride_in_bytes: 48, p_metadata: 56, timestamp: 64,
 };
 
-function ndiRuntimeFile(dir) {
-  if (process.platform !== "win32" || process.arch !== "x64") throw new Error("NDI output works on 64-bit Windows only for now");
+// NDI output is built for 64-bit Windows and for Macs. Anywhere else Settings says so and offers no switch.
+function ndiSupported(platform = process.platform, arch = process.arch) {
+  return (platform === "win32" && arch === "x64") || (platform === "darwin" && (arch === "arm64" || arch === "x64"));
+}
+
+const MAC_RUNTIME = "libndi.dylib";
+const MAC_RUNTIME_ENV = "NDI_RUNTIME_DIR_V6";                    // NDI's own name for where its runtime is
+const MAC_RUNTIME_URL = "http://ndi.link/NDIRedistV6Apple";      // NDI's own link to the runtime for Mac
+const MAC_USUAL_PLACES = ["/usr/local/lib", "/Library/NDI SDK for Apple/lib/macOS"];
+
+// NDI Tools' programs: /Applications/NDI <name>.app/Contents/Frameworks/libndi.dylib
+function macToolsCopies() {
+  try {
+    return fs.readdirSync("/Applications").filter((n) => /^NDI.*\.app$/.test(n)).sort()
+      .map((n) => `/Applications/${n}/Contents/Frameworks/${MAC_RUNTIME}`);
+  } catch { return []; }
+}
+
+function isFileOnDisk(file) {
+  try { return fs.statSync(file).isFile(); } catch { return false; }
+}
+
+// The NDI runtime on this Mac, or null: beside the app (`dir`), where NDI_RUNTIME_DIR_V6 points, where NDI's
+// runtime installer and SDK put it, then inside NDI Tools' programs.
+function macRuntimeFile(dir, { env = process.env, isFile = isFileOnDisk, inApps = macToolsCopies } = {}) {
+  const folders = [dir, String(env[MAC_RUNTIME_ENV] || "").trim().replace(/\/+$/, ""), ...MAC_USUAL_PLACES];
+  for (const folder of folders) {
+    if (folder && isFile(`${folder}/${MAC_RUNTIME}`)) return `${folder}/${MAC_RUNTIME}`;
+  }
+  for (const file of inApps()) if (isFile(file)) return file;
+  return null;
+}
+
+function ndiRuntimeFile(dir, { platform = process.platform, arch = process.arch, ...look } = {}) {
+  if (!ndiSupported(platform, arch)) throw new Error("NDI output is in the Windows and Mac versions of CallTime only");
+  if (platform === "darwin") {
+    const file = macRuntimeFile(dir, look);
+    if (!file) {
+      throw new Error("NDI output needs the free NDI runtime, which is not on this Mac. Install NDI Tools for Mac, "
+        + `or the runtime alone from ${MAC_RUNTIME_URL}, then switch NDI output on again.`);
+    }
+    return file;
+  }
   return path.join(dir, "Processing.NDI.Lib.x64.dll");
 }
 
@@ -130,4 +173,4 @@ function openNdiSender(name, dir) {
   };
 }
 
-module.exports = { openNdiSender, describeRuntime, ndiRuntimeFile, frameFor, FRAME_LAYOUT };
+module.exports = { openNdiSender, describeRuntime, ndiRuntimeFile, macRuntimeFile, ndiSupported, frameFor, FRAME_LAYOUT };

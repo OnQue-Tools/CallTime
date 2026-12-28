@@ -10,6 +10,7 @@ import { MachineTabs, ShowPresetRow } from "./TabRows";
 import { AddMachineDialog } from "./AddMachineDialog";
 import { MachinesSection } from "./MachinesSection";
 import { NdiSection } from "./NdiSection";
+import { MacNetworkNote } from "./MacNetworkNote";
 import { ShowPresetsSection } from "./ShowPresetsSection";
 import callTimeIcon from "./calltime-icon.svg";
 
@@ -746,6 +747,7 @@ function SettingsPage({ settings, remoteTabs, onSave, onPickLogo }: {
           </div>
         </div>
         <div style={{ fontSize: 11, opacity: 0.45, marginTop: 8 }}>{t("remote.help")}</div>
+        <MacNetworkNote info={remoteInfo} />
       </div>
 
       <NdiSection settings={draft} status={ndiStatus} onSave={save} />
